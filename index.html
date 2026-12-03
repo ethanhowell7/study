@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECE 109 Final: Study Guide</title>
+<meta name="description" content="ECE 109 (Patt & Patel, LC-3) final exam study guide: plan, chapter notes, LC-3 reference, drills and a practice final.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <h1>ECE 109 <span>Final</span> · Study Guide</h1>
+    <div class="countdown" id="countdown">Exam: Thu Dec 3, 3:30 PM</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="tabs-inner">
+    <a href="#plan" data-page="plan">Plan</a>
+    <a href="#strategy" data-page="strategy">Exam strategy</a>
+    <a href="#guide" data-page="guide">Study guide</a>
+    <a href="#ref" data-page="ref">LC-3 reference</a>
+    <a href="#drills" data-page="drills">Drills</a>
+    <a href="#practice" data-page="practice">Practice Final B</a>
+    <a href="#check" data-page="check">Check class practice</a>
+    <a href="#facts" data-page="facts">Quick facts</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================ PLAN ============================ -->
+<section class="page" id="plan">
+  <h2>The plan: now → 3:30 PM tomorrow</h2>
+  <p class="lede">The block you should be in is highlighted. Times are in <code>assets/plan.js</code> if you need to move anything.</p>
+  <div class="callout">
+    <b>Where the points are</b> (from the official Final Topics sheet): Ch 5 ISA 16–18 · Ch 2 Data 14 · Ch 3 Logic 14 · Ch 6 Programming 10–12 · Ch 7 Assembly 8–10 · Ch 8 I/O 8–10 · Ch 9 TRAP/Subroutines 10 · Ch 4 von Neumann 8 · Ch 10 Stack/Interrupts 8. The LC-3 topics (Ch 4–10) together are about <b>72 of the 100 points</b>.
+  </div>
+  <div id="timeline"></div>
+</section>
+
+<!-- ============================ STRATEGY ============================ -->
+<section class="page" id="strategy">
+  <h2>Exam strategy</h2>
+  <p class="lede">How the exam works and how to work it.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Format</h3>
+      <ul class="tight">
+        <li><b>50 multiple choice</b>, 4 options, 2 pts each. No partial credit.</li>
+        <li>Part A: 38 standalone questions. Part B: 3 short LC-3 programs × 4 questions.</li>
+        <li><b>Closed book, no calculator, pencil only.</b> Answers go on the Gradescope bubble sheet.</li>
+        <li><b>Provided:</b> LC-3 opcode chart (bit layouts only), ASCII table, TRAP table, powers-of-2 table.</li>
+        <li><b>Not provided (memorize):</b> offset <i>ranges</i>, which instructions set the CCs, IEEE bias 127, KBSR/DSR roles and the ready bit (addresses are given in programs), the instruction cycle, stack push/pop, the interrupt/RTI sequence.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>First 2 minutes: brain dump</h3>
+      <p>Before reading any question, write in the margin:</p>
+<pre>imm5 −16..15   off6 −32..31
+off9 −256..255 off11 −1024..1023
+target = (addr+1) + offset
+CC set: ADD AND NOT LD LDI LDR
+PUSH: ADD R6,R6,#-1 / STR
+POP:  LDR / ADD R6,R6,#1
+IEEE: S | E(8, bias 127) | F(23)
+Ready = bit 15 → BRzp waits</pre>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Working the questions</h3>
+    <ul class="tight">
+      <li><b>Pace:</b> 50 questions. Part A should be fast. Save at least 30–40 minutes for Part B's 12 questions.</li>
+      <li><b>Part B, step 1, every time:</b> write the address next to each line, starting at .ORIG. Most program questions (symbol table, machine code, R7 values, stack addresses) need these. Count .STRINGZ as length + 1, and .BLKW n as n.</li>
+      <li><b>Part B, step 2:</b> say in one sentence what the program does ("counts negatives", "push 3, push 7, pop…"). Then trace with a small register table.</li>
+      <li><b>Use the answers.</b> In multiple choice you can often check each option faster than computing from scratch. For encoding questions, check the opcode nibble first; that usually eliminates two options.</li>
+      <li><b>Distractors are the classic mistakes:</b> forgetting PC+1, forgetting the null in .STRINGZ, 1's complement instead of 2's, sign-magnitude, LEA vs LD vs LDI, BRzp vs BRp off by one. If your answer and another option differ by exactly 1, recheck the PC+1 step.</li>
+      <li><b>Never leave a bubble blank.</b> A guess is free.</li>
+      <li>If you're stuck past 3 minutes, circle it and move on.</li>
+    </ul>
+  </div>
+  <div class="callout warn"><b>Conventions this course uses</b> (from the class practice final and old exams): TRAP saves the return address in <b>R7</b> and service routines return with RET. The stack is in R6 and grows <b>down</b> (push = decrement, then store), so R6 points at the top item. If a Part B program defines its own PUSH/POP, read its code and follow it.</div>
+</section>
+
+<!-- ============================ GUIDE ============================ -->
+<section class="page" id="guide">
+  <h2>Study guide by chapter</h2>
+  <p class="lede">The pill shows each chapter's points on the final. Read the red boxes: they're the traps the wrong answers are built from.</p>
+  <ul class="toc">
+    <li><a href="#ch2">Ch 2: Bits, data types, operations</a> <span class="pill hot">14</span></li>
+    <li><a href="#ch3">Ch 3: Digital logic structures</a> <span class="pill hot">14</span></li>
+    <li><a href="#ch4">Ch 4: The von Neumann model</a> <span class="pill">8</span></li>
+    <li><a href="#ch5">Ch 5: The LC-3 ISA</a> <span class="pill hot">16–18</span></li>
+    <li><a href="#ch6">Ch 6: Programming</a> <span class="pill">10–12</span></li>
+    <li><a href="#ch7">Ch 7: Assembly language</a> <span class="pill">8–10</span></li>
+    <li><a href="#ch8">Ch 8: Input/output</a> <span class="pill">8–10</span></li>
+    <li><a href="#ch9">Ch 9: TRAPs & subroutines</a> <span class="pill">10</span></li>
+    <li><a href="#ch10">Ch 10: Stack & interrupts</a> <span class="pill">8</span></li>
+  </ul>
+
+  <!-- CH 2 -->
+  <div class="card" id="ch2">
+    <h3>Ch 2: Bits, data types, and operations <span class="pill hot">7 Qs · 14 pts</span></h3>
+    <h4>Integers</h4>
+    <ul class="tight">
+      <li><b>Unsigned n-bit:</b> 0 to 2<sup>n</sup>−1. <b>2's complement n-bit:</b> −2<sup>n−1</sup> to 2<sup>n−1</sup>−1. So 5 bits: −16..15; 6 bits: −32..31; 8 bits: −128..127; 16 bits: −32768..32767.</li>
+      <li><b>Negate:</b> flip every bit, add 1. Shortcut: copy bits from the right up to and including the first 1, then flip everything to its left.</li>
+      <li><b>Fastest hex → signed decimal:</b> if the top hex digit is 8–F (MSB = 1), value = unsigned − 2<sup>n</sup>. <code>xB4</code> = 180 − 256 = <b>−76</b>. <code>xFFF6</code> = −10 (16-bit: think x10000 − xFFF6 = x000A).</li>
+      <li><b>Sign extension:</b> copy the MSB into all the new bits. 5-bit <code>10110</code> → <code>1111 1111 1111 0110</code> = xFFF6. 5-bit <code>01011</code> → x000B.</li>
+      <li><b>Hex ↔ binary:</b> 4 bits per hex digit. Binary → hex: group from the <i>right</i>.</li>
+    </ul>
+    <h4>Addition and overflow</h4>
+    <ul class="tight">
+      <li>Add normally and throw away any carry out of the top bit.</li>
+      <li><b>Overflow ⇔ the operands have the same sign and the result's sign is different.</b> pos + pos = neg, or neg + neg = pos. Adding a positive and a negative <i>never</i> overflows.</li>
+    </ul>
+    <div class="trap"><b>Trap:</b> a carry-out is not overflow. 6-bit 101101 + 110011 (−19 + −13) = 1 100000. Drop the carry: 100000 = −32, which is in range, so there's <b>no overflow</b>.</div>
+    <h4>Logic operations and masks</h4>
+    <ul class="tight">
+      <li><b>AND</b> with 0 clears a bit; with 1 keeps it. Clear bits [3:0] → AND xFFF0. Isolate bit 0 (odd/even test) → AND #1.</li>
+      <li><b>OR</b> with 1 sets a bit. <b>XOR</b> with 1 toggles it. <b>NOT</b> flips all bits.</li>
+      <li>The LC-3 has only AND and NOT (and ADD). OR uses DeMorgan: A OR B = NOT(NOT A AND NOT B).</li>
+    </ul>
+    <h4>IEEE 754 single precision (32 bits)</h4>
+<pre>[ S:1 ][ Exponent:8 (bias 127) ][ Fraction:23 ]
+value = (−1)^S × 1.Fraction × 2^(Exponent − 127)</pre>
+    <ul class="tight">
+      <li><b>Hex → value:</b> write the bits. Sign = bit 31. Exponent = the next 8 bits, minus 127. Put "1." in front of the fraction and shift the binary point by the exponent.<br>
+        Example: <code>xC1100000</code> = 1100 0001 0001 0000… → S = 1, E = 1000 0010 = 130 → 3, F = 001 → 1.001₂ × 2³ = 1001₂ = <b>−9.0</b>.</li>
+      <li><b>Value → hex:</b> convert to binary, normalize to 1.xxx × 2<sup>e</sup>, and store e + 127.<br>
+        Example: 10.5 = 1010.1₂ = 1.0101 × 2³ → S = 0, E = 130 = 1000 0010, F = 0101 0… → 0100 0001 0010 1000 0… = <b>x41280000</b>.</li>
+      <li>Landmarks: x3F800000 = 1.0, x40000000 = 2.0, xBF800000 = −1.0. Exponent bits all 0 means zero or denormalized; all 1 means ∞ or NaN.</li>
+    </ul>
+    <h4>ASCII (the table is provided, but these come up constantly)</h4>
+    <ul class="tight">
+      <li>'0' = x30 … '9' = x39 · 'A' = x41 · 'a' = x61 · space = x20 · linefeed '\n' = x0A · null = x00.</li>
+      <li>Lowercase → uppercase: <b>subtract x20</b>. Digit character → number: <b>subtract x30</b> (−48 doesn't fit imm5, so LD it from a <code>.FILL xFFD0</code>).</li>
+    </ul>
+  </div>
+
+  <!-- CH 3 -->
+  <div class="card" id="ch3">
+    <h3>Ch 3: Digital logic structures <span class="pill hot">7 Qs · 14 pts</span></h3>
+    <h4>Transistors and CMOS</h4>
+    <ul class="tight">
+      <li><b>N-type</b> conducts when its gate = 1. It sits in the <b>pull-down</b> network (output to ground).</li>
+      <li><b>P-type</b> conducts when its gate = 0 (drawn with a bubble). It sits in the <b>pull-up</b> network (Vdd to output).</li>
+      <li>The two networks are duals. <b>N in series + P in parallel = NAND.</b> <b>N in parallel + P in series = NOR.</b> 1 P + 1 N = inverter.</li>
+      <li>Reasoning trick: the output is 0 exactly when the N network conducts. N in series → 0 only if A AND B → NAND.</li>
+      <li>CMOS gates naturally invert. AND = NAND + inverter = 6 transistors; NAND = 4.</li>
+    </ul>
+    <h4>Boolean algebra</h4>
+<pre>DeMorgan:  (AB)' = A' + B'        (A + B)' = A'B'
+A + AB = A          A(A + B) = A        A + A'B = A + B
+(A + B)(A + B') = A                     A·A' = 0,  A + A' = 1</pre>
+    <ul class="tight">
+      <li><b>SOP from a truth table:</b> one AND term (minterm) per row where F = 1, then OR them together. Minterm number = the row's ABC value in binary.</li>
+      <li>Learn to spot patterns: Σm(3,5,6,7) = "at least two 1s" = majority = AB + AC + BC. Rows where one variable is fixed (all have C = 0) collapse to that variable (C').</li>
+    </ul>
+    <h4>Combinational building blocks</h4>
+    <ul class="tight">
+      <li><b>Decoder:</b> n inputs → 2<sup>n</sup> outputs, exactly one is 1.</li>
+      <li><b>MUX:</b> n select lines choose 1 of 2<sup>n</sup> data inputs. A 2<sup>n</sup>-to-1 MUX can implement <i>any</i> n-variable function: use the variables as selects and put the truth table's outputs on the data inputs. S1S0 = 10 selects I2.</li>
+      <li><b>Full adder:</b> S = A ⊕ B ⊕ Cin (1 when an odd number of inputs are 1). Cout = 1 when at least two inputs are 1. 1 + 0 + 1 = 10₂ → S = 0, Cout = 1.</li>
+      <li><b>Ripple-carry adder:</b> n full adders chained carry-to-carry for n bits.</li>
+    </ul>
+    <h4>Storage and memory</h4>
+    <ul class="tight">
+      <li><b>R-S latch</b> stores 1 bit. <b>Gated D latch:</b> WE = 1 → Q follows D; WE = 0 → Q holds its value.</li>
+      <li><b>Address space</b> = 2<sup>k</sup> locations (k address bits). <b>Addressability</b> = bits per location. <b>Size</b> = 2<sup>k</sup> × addressability.</li>
+      <li>LC-3: 2¹⁶ locations × 16 bits. 2²⁴ locations × 32 bits = 2²⁴ × 4 bytes = 64 MB. Remember 2¹⁰ = K, 2²⁰ = M, 2³⁰ = G.</li>
+    </ul>
+    <h4>Finite state machines</h4>
+    <ul class="tight">
+      <li><b>State bits</b> = ⌈log₂(number of states)⌉: 2 → 1, 3–4 → 2, 5–8 → 3, 9–16 → 4.</li>
+      <li><b>Next-state table rows</b> = 2<sup>(state bits + input bits)</sup>.</li>
+      <li>State diagram: circles are states, arrows are labeled with the input that causes the transition. Outputs depend on the current state. A synchronous FSM changes state on the clock.</li>
+      <li>Reading a table: for each (current state, input) row, the next-state columns give Q1⁺Q0⁺.</li>
+    </ul>
+  </div>
+
+  <!-- CH 4 -->
+  <div class="card" id="ch4">
+    <h3>Ch 4: The von Neumann model <span class="pill">4 Qs · 8 pts</span></h3>
+    <ul class="tight">
+      <li><b>Five parts:</b> Memory, Processing Unit (ALU + registers), Input, Output, Control Unit. The <b>Control Unit</b> (PC, IR and a finite state machine) sequences the phases.</li>
+      <li><b>MAR</b> = address to read or write. <b>MDR</b> = data read from or written to memory. These two are the CPU–memory interface.</li>
+      <li><b>PC</b> = address of the <i>next</i> instruction. <b>IR</b> = the instruction currently executing.</li>
+      <li>One <b>instruction cycle</b> takes many <b>machine (clock) cycles</b>.</li>
+    </ul>
+<pre>FETCH:  MAR ← PC,  PC ← PC + 1     (after FETCH of the instruction at x3005:
+        MDR ← M[MAR]                       PC = x3006, IR = M[x3005])
+        IR  ← MDR
+DECODE → EVALUATE ADDRESS → FETCH OPERANDS → EXECUTE → STORE RESULT</pre>
+    <ul class="tight">
+      <li><b>Evaluate Address</b> computes a memory address (e.g., Base + offset for LDR, PC + offset for LD). <b>Fetch Operands</b> reads registers or memory. Not every instruction uses every phase; ADD has no Evaluate Address.</li>
+    </ul>
+    <div class="table-wrap"><table>
+      <tr><th>Memory accesses (including the fetch)</th><th>Instructions</th></tr>
+      <tr><td><b>1</b> (fetch only)</td><td>ADD, AND, NOT, <b>LEA</b>, BR, JMP/RET, JSR/JSRR</td></tr>
+      <tr><td><b>2</b></td><td>LD, LDR, ST, STR, TRAP (reads the vector table)</td></tr>
+      <tr><td><b>3</b></td><td>LDI, STI (fetch + read pointer + read/write data)</td></tr>
+    </table></div>
+    <div class="trap"><b>Trap:</b> LEA computes an address but <i>never touches memory</i>, so it makes 1 access.</div>
+  </div>
+
+  <!-- CH 5 -->
+  <div class="card" id="ch5">
+    <h3>Ch 5: The LC-3 ISA <span class="pill hot">8–9 Qs · 16–18 pts</span></h3>
+    <ul class="tight">
+      <li>Memory: 2¹⁶ × 16 bits. 8 registers R0–R7. Condition codes N, Z, P (exactly one is set). 15 opcodes; 1101 is reserved.</li>
+    </ul>
+    <h4>Addressing modes and ranges (not on the chart; memorize them)</h4>
+    <div class="table-wrap"><table>
+      <tr><th>Field</th><th>Bits</th><th>Range</th><th>Used by</th><th>Address computed</th></tr>
+      <tr><td>imm5</td><td>5</td><td class="mono">−16 … +15</td><td>ADD, AND</td><td>(an operand, not an address)</td></tr>
+      <tr><td>offset6</td><td>6</td><td class="mono">−32 … +31</td><td>LDR, STR</td><td>BaseR + SEXT(offset6)</td></tr>
+      <tr><td>PCoffset9</td><td>9</td><td class="mono">−256 … +255</td><td>LD, ST, LDI, STI, LEA, BR</td><td>PC<sub>+1</sub> + SEXT(offset9)</td></tr>
+      <tr><td>PCoffset11</td><td>11</td><td class="mono">−1024 … +1023</td><td>JSR</td><td>PC<sub>+1</sub> + SEXT(offset11)</td></tr>
+      <tr><td>register</td><td>—</td><td>anywhere</td><td>JMP, JSRR, RET</td><td>BaseR</td></tr>
+    </table></div>
+    <div class="callout"><b>The #1 rule:</b> PC-relative offsets are measured from the <b>incremented PC</b> = (address of the instruction) + 1.<br>
+      offset = target − (addr + 1) · target = (addr + 1) + offset · reachable targets = (addr+1−256) … (addr+1+255)<br>
+      LD at x3050 → reaches x2F51 … x3150. JSR at x3000 → reaches x2C01 … x3400.</div>
+    <h4>What each instruction does</h4>
+    <div class="table-wrap"><table>
+      <tr><th>Instr</th><th>Effect</th><th>Sets CC?</th></tr>
+      <tr><td>ADD / AND</td><td>DR ← SR1 op (SR2 or SEXT(imm5)); bit 5 selects immediate</td><td>✓</td></tr>
+      <tr><td>NOT</td><td>DR ← NOT SR (low 6 bits are 111111)</td><td>✓</td></tr>
+      <tr><td>LD</td><td>DR ← M[PC+off9]</td><td>✓</td></tr>
+      <tr><td>LDI</td><td>DR ← M[ M[PC+off9] ] (follow the pointer)</td><td>✓</td></tr>
+      <tr><td>LDR</td><td>DR ← M[BaseR+off6]</td><td>✓</td></tr>
+      <tr><td>LEA</td><td>DR ← PC+off9 (the <b>address</b> itself; no memory read)</td><td>edition-dependent*</td></tr>
+      <tr><td>ST / STI / STR</td><td>M[addr] ← SR (same addressing as LD / LDI / LDR)</td><td>✗</td></tr>
+      <tr><td>BR<i>nzp</i></td><td>if (n&amp;N)|(z&amp;Z)|(p&amp;P): PC ← PC+off9. BRnzp = always. BR with 000 = never (x0000 is a NOP)</td><td>✗</td></tr>
+      <tr><td>JMP BaseR</td><td>PC ← BaseR. RET = JMP R7 = xC1C0</td><td>✗</td></tr>
+      <tr><td>JSR / JSRR</td><td>R7 ← PC (return address); PC ← PC+off11 / BaseR</td><td>✗</td></tr>
+      <tr><td>TRAP</td><td>R7 ← PC; PC ← M[trapvect8]</td><td>✗</td></tr>
+    </table></div>
+    <p style="font-size:.88rem;color:var(--muted)">*LEA sets the CCs in the 2nd edition of Patt & Patel (and in PennSim) but not in the 3rd edition. It rarely decides a question; don't count on LEA's CCs in a program.</p>
+    <h4>Encoding recipe (assembly → hex)</h4>
+<pre>ST R2, VAL      ; at x3100, VAL = x30F0
+1. opcode ST = 0011,  SR = R2 = 010
+2. offset = x30F0 − x3101 = −x11 = −17
+3. 9-bit −17: 17 = 0 0001 0001 → flip+1 → 1 1110 1111
+4. 0011 010 1 1110 1111 → regroup by 4: 0011 0101 1110 1111 = x35EF</pre>
+    <h4>Decoding recipe (hex → assembly)</h4>
+<pre>x2C05 at x3000 → 0010 110 000000101
+opcode 0010 = LD,  DR = 110 = R6,  off9 = +5 → address x3001 + 5 = x3006
+→ LD R6, x3006</pre>
+    <h4>Idioms the exam loves</h4>
+<pre>AND R1, R1, #0        ; clear R1
+ADD R1, R2, #0        ; copy R2 → R1 (and sets CC from R2's value)
+AND R1, R2, #-1       ; also a copy (#-1 sign-extends to xFFFF)
+NOT R1, R3            ; R1 = R2 − R3 in 3 instructions, R2/R3 unchanged
+ADD R1, R1, #1
+ADD R1, R1, R2
+ADD R1, R1, R1        ; R1 × 2
+LD  R1, BIG           ; constants outside −16..15 come from a .FILL</pre>
+    <div class="trap"><b>Traps:</b> (1) Forgetting the +1 for the PC. (2) LEA gives the address, LD gives the contents, LDI gives the contents of the contents. (3) An ADD that overflows still sets CCs by the <i>result's</i> sign: x7FFF + 1 = x8000 → N. (4) STI/LDI need the pointer to be within ±256, but the data can be anywhere.</div>
+  </div>
+
+  <!-- CH 6 -->
+  <div class="card" id="ch6">
+    <h3>Ch 6: Programming <span class="pill">5–6 Qs · 10–12 pts</span></h3>
+    <ul class="tight">
+      <li><b>Three constructs:</b> sequential, conditional (if/else, made with BR), iterative (loops, made with a backward BR).</li>
+      <li><b>Systematic decomposition:</b> break the task into those three constructs until each piece is a few instructions.</li>
+      <li><b>Condition codes reflect the last instruction that set them.</b> A BR tests whatever the most recent ADD/AND/NOT/LD/LDI/LDR produced. A ST in between doesn't change them.</li>
+    </ul>
+    <h4>Tracing loops: make a table</h4>
+<pre>      AND R1,R1,#0          R1: 10 → 7 → 4 → 1 → −2
+      ADD R1,R1,#10         ADD at LOOP runs 4 times
+LOOP  ADD R1,R1,#-3         (BRzp keeps looping at 7, 4, 1;
+      BRzp LOOP              exits when R1 = −2)</pre>
+    <ul class="tight">
+      <li>Counter loops: starting at N > 0 and decrementing by 1, <b>BRp</b> runs the body N times and <b>BRzp</b> runs it N + 1 times.</li>
+      <li><b>Infinite-loop red flags:</b> the exit value can never be hit (an even counter tested against an odd target with BRnp; a step that jumps over 0), or the BR tests a register that never changes.</li>
+    </ul>
+    <h4>Fragments to know cold</h4>
+<pre>; |R1| into R0                ; branch if R1 == R2
+ADD R0, R1, #0               NOT R4, R2
+BRzp DONE                    ADD R4, R4, #1
+NOT R0, R0                   ADD R4, R4, R1   ; R1 − R2
+ADD R0, R0, #1               BRz  EQUAL
+DONE ...
+; max(R1,R2) → R0: compute R1 − R2; if BRn then R0 ← R2, else R0 ← R1
+; walk a null-terminated string:
+LOOP LDR R0, R1, #0  /  BRz DONE  /  ...  /  ADD R1, R1, #1  /  BRnzp LOOP</pre>
+    <ul class="tight">
+      <li><b>Debugging:</b> a <i>breakpoint</i> stops execution when the PC reaches a chosen address. <i>Single-stepping</i> executes one instruction at a time so you can watch registers and memory. Test boundary cases (0, negative numbers, empty string).</li>
+    </ul>
+  </div>
+
+  <!-- CH 7 -->
+  <div class="card" id="ch7">
+    <h3>Ch 7: Assembly language <span class="pill">4–5 Qs · 8–10 pts</span></h3>
+    <ul class="tight">
+      <li>Line format: <code>LABEL  OPCODE  OPERANDS  ; comment</code>. Labels and comments are optional.</li>
+      <li><b>Pseudo-ops</b> (directives, which generate <i>no</i> instruction):
+        <code>.ORIG x3000</code> start address ·
+        <code>.FILL v</code> one word containing v ·
+        <code>.BLKW n</code> reserves n words ·
+        <code>.STRINGZ "abc"</code> one word per character <b>+ 1 null</b> (4 words) ·
+        <code>.END</code> end of source (doesn't halt anything!).</li>
+      <li>GETC, OUT, PUTS, IN and HALT <i>are</i> real instructions (TRAPs). RET is JMP R7.</li>
+      <li><b>Two passes:</b> pass 1 uses a location counter to build the <b>symbol table</b> (label → address). Pass 2 translates each line using the table. Two passes are needed for <b>forward references</b> (labels used before they're defined).</li>
+    </ul>
+    <h4>Building a symbol table</h4>
+<pre>        .ORIG x3000
+A       .BLKW 3            ; x3000–x3002   (+3)
+B       .STRINGZ "Go!"     ; x3003–x3006   (+3 chars + null = +4)
+C       .FILL x41          ; x3007
+        LD R1, C           ; x3008
+        HALT               ; x3009</pre>
+    <div class="trap"><b>Traps:</b> "\n" inside .STRINGZ is ONE character. Don't forget the null. .ORIG and .END take no space. Program questions often ask for the label <i>right after</i> a string or .BLKW.</div>
+    <ul class="tight">
+      <li><b>Assembler errors</b> (caught at assembly time, not run time): immediate out of range (ADD R1,R1,#20), offset out of range (label more than 256 away for LD/ST/BR, 1024 for JSR), undefined label, duplicate label, a label that's also an opcode name, wrong operands.</li>
+    </ul>
+  </div>
+
+  <!-- CH 8 -->
+  <div class="card" id="ch8">
+    <h3>Ch 8: Input/output <span class="pill">4–5 Qs · 8–10 pts</span></h3>
+    <ul class="tight">
+      <li><b>Memory-mapped I/O:</b> device registers have memory addresses (xFE00 and up). You access them with ordinary loads and stores.</li>
+      <li><b>Keyboard:</b> KBSR (status, xFE00) and KBDR (data, xFE02). <b>Display:</b> DSR (status, xFE04) and DDR (data, xFE06). Addresses are given in any program that uses them; you need to know the roles.</li>
+      <li><b>Ready bit = bit 15</b> of the status register. KBSR[15] = 1 means a new character is waiting; reading KBDR clears it. DSR[15] = 1 means the display can take a character; writing DDR clears it until the display is done.</li>
+      <li>Bit 15 is the sign bit, so <b>ready reads as negative</b>. Poll with <code>LDI</code> then <code>BRzp</code> (keep looping while not ready).</li>
+      <li>Access devices through a pointer: <code>KBSR .FILL xFE00</code> + <code>LDI</code>/<code>STI</code>, because xFE00 is too far for LD/ST.</li>
+    </ul>
+<pre>; read one character into R0      ; write the character in R0
+KPOLL LDI  R1, KBSR               DPOLL LDI  R1, DSR
+      BRzp KPOLL                        BRzp DPOLL
+      LDI  R0, KBDR                     STI  R0, DDR
+...
+KBSR .FILL xFE00                  DSR  .FILL xFE04
+KBDR .FILL xFE02                  DDR  .FILL xFE06</pre>
+    <ul class="tight">
+      <li><b>Asynchronous</b> I/O: the device isn't synchronized to the CPU clock, so a handshake (the ready bit) is needed. <b>Synchronous</b> I/O would transfer at a fixed, known rate.</li>
+      <li><b>Polling:</b> the CPU repeatedly checks the ready bit, which wastes cycles. <b>Interrupt-driven:</b> the device signals the CPU, which does useful work in the meantime.</li>
+      <li><b>Interrupt request condition:</b> Ready (bit 15) = 1 <b>AND</b> Interrupt Enable (bit 14) = 1, <b>AND</b> the device's priority is higher than the running program's priority (PL0–PL7).</li>
+    </ul>
+    <div class="trap"><b>Traps:</b> <code>LD R1, KBSR</code> loads the <i>number</i> xFE00, which is always negative, so the loop never waits. <code>ST R0, DDR</code> overwrites your pointer word instead of writing to the display. A polling loop that branches on <b>BRn</b> waits while the device is ready, which is backwards.</div>
+  </div>
+
+  <!-- CH 9 -->
+  <div class="card" id="ch9">
+    <h3>Ch 9: TRAP routines and subroutines <span class="pill">5 Qs · 10 pts</span></h3>
+    <h4>TRAP mechanism</h4>
+    <ul class="tight">
+      <li><code>TRAP x23</code>: R7 ← PC (incremented, the return address); PC ← <b>M[x0023]</b>, the routine's starting address from the <b>trap vector table</b> (x0000–x00FF). The routine returns with RET (JMP R7).</li>
+      <li>The parts: a table of starting addresses, the TRAP instruction, the OS service routines in protected memory, and the linkage back (R7).</li>
+      <li>Why system calls exist: the OS handles the hardware details (device registers, protection) so user programs don't have to.</li>
+    </ul>
+    <div class="table-wrap"><table>
+      <tr><th>Vector</th><th>Name</th><th>What it does</th><th>Registers</th></tr>
+      <tr><td>x20</td><td>GETC</td><td>read one char, <b>no echo</b></td><td>char → R0</td></tr>
+      <tr><td>x21</td><td>OUT</td><td>print one char</td><td>R0[7:0] → screen</td></tr>
+      <tr><td>x22</td><td>PUTS</td><td>print string until x0000</td><td>R0 = address of first char</td></tr>
+      <tr><td>x23</td><td>IN</td><td>print prompt, read char, <b>echo</b> it</td><td>char → R0</td></tr>
+      <tr><td>x25</td><td>HALT</td><td>stop the machine</td><td>—</td></tr>
+    </table></div>
+    <p style="font-size:.9rem">All of them overwrite <b>R7</b>. GETC and IN overwrite <b>R0</b>.</p>
+    <h4>Subroutines</h4>
+    <ul class="tight">
+      <li><code>JSR LABEL</code> (PCoffset11, ±1024) or <code>JSRR BaseR</code> (anywhere): <b>R7 ← return address</b>, then jump. Return with <code>RET</code>.</li>
+      <li>JSRR vs JMP: both jump to a register's address, but only JSRR saves R7. JSR vs BRnzp: JSR saves R7 and reaches ±1024; BR saves nothing and reaches ±256.</li>
+      <li><b>Callee-save:</b> the subroutine saves and restores every register it changes, <b>except the one returning the result</b> (restoring R0 would wipe the answer). <b>Caller-save:</b> the caller saves the registers it still needs before the call.</li>
+      <li><b>Nested calls:</b> if a subroutine calls another subroutine <i>or any TRAP</i> (GETC, OUT, PUTS…), it must save R7 first and restore it before RET. Otherwise RET jumps back into itself.</li>
+    </ul>
+<pre>SUB   ST   R7, SAVE7     ; save return address (or push it on the stack)
+      ST   R1, SAVE1     ; callee-save R1
+      ...
+      GETC               ; overwrites R7. That's fine, it's saved
+      ...
+      LD   R1, SAVE1
+      LD   R7, SAVE7
+      RET
+SAVE7 .BLKW 1
+SAVE1 .BLKW 1</pre>
+  </div>
+
+  <!-- CH 10 -->
+  <div class="card" id="ch10">
+    <h3>Ch 10: The stack and interrupts <span class="pill">4 Qs · 8 pts</span></h3>
+    <h4>Stack (LIFO), with R6 as the stack pointer, growing toward lower addresses</h4>
+<pre>PUSH:  ADD R6, R6, #-1        POP:  LDR R0, R6, #0
+       STR R0, R6, #0               ADD R6, R6, #1</pre>
+    <ul class="tight">
+      <li>R6 points at the <b>top item</b> (the last one pushed). With R6 starting at x4000, the 1st push writes x3FFF and the 2nd writes x3FFE.</li>
+      <li><b>R6 after k pushes and m pops</b> = start − k + m. Order doesn't matter for R6, but it matters for <i>values</i>: pop returns the most recent push.</li>
+      <li><b>Overflow</b> = push onto a full stack. <b>Underflow</b> = pop from an empty one. A safe PUSH/POP checks R6 against the limits first and reports failure (Patt & Patel use R5 = 1).</li>
+      <li>Saving R7 on the stack lets subroutines nest, as in Practice Final B, Program 2.</li>
+    </ul>
+    <div class="callout warn">Some old sample problems use a variant with a <code>TOS</code> label and "one unusable location". On the exam, read the program's own PUSH/POP code and follow exactly what it does.</div>
+    <h4>Interrupts</h4>
+    <ul class="tight">
+      <li><b>PSR</b> (Processor Status Register): bit 15 = privilege (0 supervisor, 1 user), bits 10:8 = priority level, bits 2:0 = N Z P.</li>
+      <li>Two stacks: <b>user</b> and <b>supervisor</b>. R6 is the stack pointer for whichever mode is active. The inactive one is kept in <b>Saved.USP</b> or <b>Saved.SSP</b>.</li>
+      <li><b>Exception</b> = internal event (illegal opcode, privilege-mode violation). <b>Interrupt</b> = external device request.</li>
+    </ul>
+<pre>Taking an interrupt (from user mode):
+ 1. Saved.USP ← R6 ;  R6 ← Saved.SSP     (switch to the supervisor stack)
+ 2. push PSR, then push PC               (onto the supervisor stack)
+ 3. PSR: privilege = supervisor, PL = device priority, CCs cleared
+ 4. PC ← M[x0100 + INTV]                 (interrupt vector table x0100–x01FF)
+RTI:
+ 1. pop PC, then pop PSR
+ 2. if returning to user mode:  Saved.SSP ← R6 ;  R6 ← Saved.USP</pre>
+    <ul class="tight">
+      <li>The interrupted program doesn't know it was interrupted, so the ISR must save and restore <b>every register it uses</b>. Only the PC and PSR are saved automatically.</li>
+      <li>Return info: ISR → PC on the <b>supervisor stack</b> (return with RTI). TRAP/JSR → PC in <b>R7</b> (return with RET).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ REFERENCE ============================ -->
+<section class="page" id="ref">
+  <h2>LC-3 quick reference</h2>
+  <p class="lede">Bit layouts like the chart on the exam, plus the facts the chart <b>doesn't</b> give you.</p>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Instr</th><th>15–12</th><th>11–9</th><th>8–6</th><th>5–0</th><th>Range</th><th>CC</th><th>Mem acc.</th></tr>
+      <tr><td>ADD (reg)</td><td class="mono">0001</td><td>DR</td><td>SR1</td><td class="mono">0 00 SR2</td><td></td><td>✓</td><td>1</td></tr>
+      <tr><td>ADD (imm)</td><td class="mono">0001</td><td>DR</td><td>SR1</td><td class="mono">1 imm5</td><td>−16..15</td><td>✓</td><td>1</td></tr>
+      <tr><td>AND (reg)</td><td class="mono">0101</td><td>DR</td><td>SR1</td><td class="mono">0 00 SR2</td><td></td><td>✓</td><td>1</td></tr>
+      <tr><td>AND (imm)</td><td class="mono">0101</td><td>DR</td><td>SR1</td><td class="mono">1 imm5</td><td>−16..15</td><td>✓</td><td>1</td></tr>
+      <tr><td>NOT</td><td class="mono">1001</td><td>DR</td><td>SR</td><td class="mono">111111</td><td></td><td>✓</td><td>1</td></tr>
+      <tr><td>BR</td><td class="mono">0000</td><td>n z p</td><td colspan="2">PCoffset9</td><td>−256..255</td><td></td><td>1</td></tr>
+      <tr><td>JMP</td><td class="mono">1100</td><td class="mono">000</td><td>BaseR</td><td class="mono">000000</td><td>any</td><td></td><td>1</td></tr>
+      <tr><td>RET</td><td class="mono">1100</td><td class="mono">000</td><td class="mono">111</td><td class="mono">000000</td><td>= xC1C0</td><td></td><td>1</td></tr>
+      <tr><td>JSR</td><td class="mono">0100</td><td colspan="3">1 + PCoffset11</td><td>−1024..1023</td><td></td><td>1</td></tr>
+      <tr><td>JSRR</td><td class="mono">0100</td><td class="mono">0 00</td><td>BaseR</td><td class="mono">000000</td><td>any</td><td></td><td>1</td></tr>
+      <tr><td>LD</td><td class="mono">0010</td><td>DR</td><td colspan="2">PCoffset9</td><td>−256..255</td><td>✓</td><td>2</td></tr>
+      <tr><td>LDI</td><td class="mono">1010</td><td>DR</td><td colspan="2">PCoffset9</td><td>−256..255</td><td>✓</td><td>3</td></tr>
+      <tr><td>LDR</td><td class="mono">0110</td><td>DR</td><td>BaseR</td><td>offset6</td><td>−32..31</td><td>✓</td><td>2</td></tr>
+      <tr><td>LEA</td><td class="mono">1110</td><td>DR</td><td colspan="2">PCoffset9</td><td>−256..255</td><td>*</td><td>1</td></tr>
+      <tr><td>ST</td><td class="mono">0011</td><td>SR</td><td colspan="2">PCoffset9</td><td>−256..255</td><td></td><td>2</td></tr>
+      <tr><td>STI</td><td class="mono">1011</td><td>SR</td><td colspan="2">PCoffset9</td><td>−256..255</td><td></td><td>3</td></tr>
+      <tr><td>STR</td><td class="mono">0111</td><td>SR</td><td>BaseR</td><td>offset6</td><td>−32..31</td><td></td><td>2</td></tr>
+      <tr><td>TRAP</td><td class="mono">1111</td><td class="mono">0000</td><td colspan="2">trapvect8</td><td>x00–xFF</td><td></td><td>2</td></tr>
+      <tr><td>RTI</td><td class="mono">1000</td><td colspan="3" class="mono">000000000000</td><td></td><td>(PSR)</td><td>3</td></tr>
+      <tr><td>reserved</td><td class="mono">1101</td><td colspan="6"></td></tr>
+    </table>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:8px">* LEA sets the CCs in the 2nd edition and PennSim, not in the 3rd edition. Memory accesses include the instruction fetch. RTI pops the PC and PSR.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Opcodes by hex digit</h3>
+      <p class="mono" style="line-height:1.8">0 BR · 1 ADD · 2 LD · 3 ST · 4 JSR · 5 AND · 6 LDR · 7 STR<br>8 RTI · 9 NOT · A LDI · B STI · C JMP · D — · E LEA · F TRAP</p>
+      <p>The first hex digit of an instruction <i>is</i> its opcode. On decode questions this eliminates options instantly.</p>
+    </div>
+    <div class="card">
+      <h3>Device registers</h3>
+      <table>
+        <tr><td class="mono">xFE00</td><td>KBSR</td><td>keyboard status, bit 15 = ready</td></tr>
+        <tr><td class="mono">xFE02</td><td>KBDR</td><td>keyboard data, char in [7:0]</td></tr>
+        <tr><td class="mono">xFE04</td><td>DSR</td><td>display status, bit 15 = ready</td></tr>
+        <tr><td class="mono">xFE06</td><td>DDR</td><td>display data</td></tr>
+        <tr><td class="mono">xFFFE</td><td>MCR</td><td>machine control, bit 15 = run</td></tr>
+      </table>
+      <p>Bit 14 of a status register is the interrupt enable.</p>
+    </div>
+    <div class="card">
+      <h3>Memory map</h3>
+      <table>
+        <tr><td class="mono">x0000–x00FF</td><td>trap vector table</td></tr>
+        <tr><td class="mono">x0100–x01FF</td><td>interrupt vector table</td></tr>
+        <tr><td class="mono">x0200–x2FFF</td><td>OS and supervisor stack</td></tr>
+        <tr><td class="mono">x3000–xFDFF</td><td>user programs</td></tr>
+        <tr><td class="mono">xFE00–xFFFF</td><td>device registers</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Hex / binary / decimal</h3>
+      <p class="mono" style="line-height:1.7;font-size:.9rem">0 0000 0 · 1 0001 1 · 2 0010 2 · 3 0011 3<br>4 0100 4 · 5 0101 5 · 6 0110 6 · 7 0111 7<br>8 1000 8 · 9 1001 9 · A 1010 10 · B 1011 11<br>C 1100 12 · D 1101 13 · E 1110 14 · F 1111 15</p>
+      <p class="mono" style="font-size:.9rem">x10 = 16 · x20 = 32 · x40 = 64 · x80 = 128 · x100 = 256 · x200 = 512 · x400 = 1024 · x800 = 2048 · x1000 = 4096</p>
+    </div>
+    <div class="card">
+      <h3>ASCII you'll use</h3>
+      <p class="mono">'0' x30 · '9' x39 · 'A' x41 · 'Z' x5A · 'a' x61 · 'z' x7A<br>space x20 · LF '\n' x0A · null x00</p>
+      <p>Upper ↔ lower: ±x20. Digit ↔ value: ±x30.</p>
+    </div>
+    <div class="card">
+      <h3>Negative offsets in 9 bits</h3>
+      <p class="mono" style="font-size:.9rem;line-height:1.7">−1 x1FF · −2 x1FE · −3 x1FD · −4 x1FC · −5 x1FB<br>−7 x1F9 · −8 x1F8 · −9 x1F7 · −10 x1F6 · −16 x1F0<br>−32 x1E0 · −256 x100 · (6-bit: −1 x3F, −2 x3E, −32 x20)</p>
+      <p>Trick: 9-bit −k = x200 − k.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ DRILLS ============================ -->
+<section class="page" id="drills">
+  <h2>Drills</h2>
+  <p class="lede">Unlimited random problems. Type answers as hex like <code>x1B70</code> or <code>1B70</code> (16-bit binary works too). Use scratch paper and no calculator, like the real exam.</p>
+  <div id="drill-root"></div>
+</section>
+
+<!-- ============================ PRACTICE B ============================ -->
+<section class="page" id="practice">
+  <h2>Practice Final B</h2>
+  <p class="lede">50 original questions in the exact format of your final: same chapter weights, Part A plus three Part B programs. Every program answer was checked with an LC-3 simulator. Take it timed and closed-notes, then submit to see your score by chapter.</p>
+  <div class="sticky-bar">
+    <div class="row">
+      <span class="timer" id="pfb-timer">75:00</span>
+      <button class="small" id="pfb-timer-btn">Start timer</button>
+      <button class="small" id="pfb-timer-reset">Reset timer</button>
+      <label class="row" style="gap:6px;font-size:.9rem"><input type="checkbox" id="pfb-study"> Study mode (show each answer right away)</label>
+      <span class="spacer"></span>
+      <span id="pfb-progress" class="score"></span>
+      <button class="primary small" id="pfb-submit">Submit & grade</button>
+    </div>
+  </div>
+  <div id="pfb-summary"></div>
+  <div id="pfb-root"></div>
+  <div class="row" style="margin:18px 0"><button class="primary" id="pfb-submit2">Submit & grade</button><button id="pfb-reset">Clear my answers</button></div>
+</section>
+
+<!-- ============================ CHECK CLASS PRACTICE ============================ -->
+<section class="page" id="check">
+  <h2>Check your class practice final</h2>
+  <p class="lede">Take <i>ECE109_Final_ClassPractice_Questions.pdf</i> on paper, then tap your answers here. You'll get your score, which chapters cost you points, and where to study. Use the solutions PDF for the full worked explanations.</p>
+  <div class="row" style="margin-bottom:10px"><button class="primary" id="cp-grade">Grade</button><button id="cp-clear">Clear</button><span id="cp-count" class="score"></span></div>
+  <div id="cp-summary"></div>
+  <div class="check-grid" id="cp-grid"></div>
+</section>
+
+<!-- ============================ FACTS ============================ -->
+<section class="page" id="facts">
+  <h2>Quick facts</h2>
+  <p class="lede">Tap a card to reveal it. Tap ☆ to star the ones you missed, then use "Starred only" for your last pass before the exam.</p>
+  <div class="row" style="margin-bottom:8px">
+    <button class="small" id="facts-all">All</button>
+    <button class="small" id="facts-starred">Starred only</button>
+    <button class="small" id="facts-open">Reveal all</button>
+    <button class="small" id="facts-close">Hide all</button>
+    <span id="facts-count" class="score"></span>
+  </div>
+  <div id="facts-root"></div>
+</section>
+
+</main>
+<footer>Built for ECE 109 (Patt & Patel, <i>Introduction to Computing Systems</i>, LC-3) from the course's Final Topics sheet. Practice Final B and every explanation on this site are original. Good luck tomorrow.</footer>
+
+<script src="assets/plan.js"></script>
+<script src="assets/questions.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
