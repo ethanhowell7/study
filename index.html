@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EC 205 Final Prep</title>
+<meta name="claude:search" content="A study site for an introductory economics final exam. It has a paced study plan with breaks, 24 visual lessons with supply-and-demand and business-cycle graphs, about 290 practice questions with explanations, a timed mock final, randomized calculation drills, an interactive graph lab for taxes, price controls, quotas and tariffs, a formula sheet, flashcards and a progress dashboard. Looks like a red-banded exam workbook with tabs.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="EC 205 (Fundamentals of Economics) final exam study site: plan, lessons, practice questions, drills, graph lab, formulas and flashcards.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23cc0000'/%3E%3Cpath d='M14 50 L50 14' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M14 14 L50 50' stroke='%23ffb3b3' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>EC 205 Final</h1><p id="examline">Wed, Dec 9 · 3:30 PM · 3400 Nelson · cumulative, macro + micro</p></div>
+    <div class="cd"><b id="cdv">--</b><span id="cdl">until the exam</span></div>
+  </div>
+  <div class="stats" id="stats"></div>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <a href="#home">Home</a><a href="#learn">Learn</a><a href="#practice">Practice</a><a href="#drills">Drills</a><a href="#lab">Graph lab</a><a href="#formulas">Formulas</a><a href="#cards">Flashcards</a><a href="#progress">Progress</a>
+</div></nav>
+
+<main class="wrap">
+<section class="view" id="v-home">
+  <div class="two">
+    <div>
+      <div id="nowCard"></div>
+      <div id="planList"></div>
+    </div>
+    <aside>
+      <div class="card" id="examCard"></div>
+      <div class="card" id="homeProg"></div>
+      <div class="card">
+        <h3>Jump in</h3>
+        <div class="acts" style="margin-top:0">
+          <button class="btn sm" data-act="smart">Smart review</button>
+          <button class="btn sm" data-act="mock">Mock final</button>
+          <button class="btn sm" data-act="missed">Retry missed</button>
+          <a class="btn sm" href="#drills">Math drills</a>
+          <a class="btn sm" href="#lab">Graph lab</a>
+          <a class="btn sm" href="#cards">Flashcards</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="v-learn">
+  <h2 class="h2">Learn</h2>
+  <p class="sub">24 lessons in your professor's terms and examples, then the exact topic list from the exam sheet. Bars show your practice accuracy.</p>
+  <div class="jump"><a class="btn sm" href="#learn" data-jump="u-Macro">Macro lessons</a><a class="btn sm" href="#learn" data-jump="u-Micro">Micro lessons</a><a class="btn sm" href="#learn" data-jump="topicList">Exam topic checklist</a></div>
+  <div id="learnList"></div>
+  <h3 class="h3" id="topicList">Exam topic checklist</h3>
+  <p class="sub" style="margin-bottom:6px">Every topic on your professor's "Exam Topics" sheet, in the same order. Rate yourself honestly; tap a topic's lesson to fix the shaky ones.</p>
+  <div id="topicSum" class="tsum"></div>
+  <div id="topics"></div>
+</section>
+<section class="view" id="v-lesson"><div id="lesson"></div></section>
+
+<section class="view" id="v-practice">
+  <h2 class="h2">Practice</h2>
+  <p class="sub">Every question from your Fall '26 tests, five past tests and the Spring '23 final, plus original questions for thin topics. Each answer comes with a worked explanation. Keys: 1–6 or A–F to answer, Enter for next, F to flag.</p>
+  <details class="pick" id="pickD" open><summary>Choose a set <span id="pickCur"></span></summary><div id="setpick"></div></details>
+  <div class="two"><div id="qarea"></div><aside class="side" id="weak"></aside></div>
+</section>
+
+<section class="view" id="v-drills">
+  <h2 class="h2">Math drills</h2>
+  <p class="sub">Endless calculation problems with fresh numbers every time, checked instantly, with the full worked solution. These cover every formula the exams use.</p>
+  <div class="two">
+    <div id="drillMain"></div>
+    <aside><div class="card"><h3>Pick a drill</h3><label class="sr" for="dsel">Drill type</label><select id="dsel" class="chip" style="width:100%"></select><div id="dstats" style="margin-top:12px"></div></div></aside>
+  </div>
+</section>
+
+<section class="view" id="v-lab">
+  <h2 class="h2">Graph lab</h2>
+  <p class="sub">A live supply-and-demand graph. Pick an intervention, drag the sliders, and watch prices, quantity, surplus, revenue and deadweight loss change. This is the Micro B unit, the biggest chunk of the final.</p>
+  <div class="sets" id="labModes"></div>
+  <div class="labg">
+    <div><div class="labfig" id="labFig"></div>
+      <div class="legend"><span><i style="background:var(--cs)"></i>consumer surplus</span><span><i style="background:var(--ps)"></i>producer surplus</span><span><i style="background:var(--rev)"></i>gov revenue / cost / gains from trade</span><span><i style="background:var(--dwl)"></i>deadweight loss</span></div>
+      <div class="say" id="labSay"></div>
+    </div>
+    <div class="card">
+      <div id="labCtl"></div>
+      <details class="mk" open><summary>Shift the market</summary>
+        <div class="ctl"><label for="la">Demand position</label><output id="oa"></output><input type="range" id="la" min="12" max="26" step="0.5"><small>Right = demand increases (more buyers, higher income for a normal good, pricier substitute…)</small></div>
+        <div class="ctl"><label for="lc">Supply position</label><output id="oc"></output><input type="range" id="lc" min="0" max="12" step="0.5"><small>Right = supply decreases (higher input costs). Left = supply increases (better technology).</small></div>
+        <div class="ctl"><label for="lb">Demand steepness</label><output id="ob"></output><input type="range" id="lb" min="0.5" max="2" step="0.25"><small>Steeper = less elastic (fewer substitutes)</small></div>
+        <div class="ctl"><label for="ld">Supply steepness</label><output id="od"></output><input type="range" id="ld" min="0.25" max="2" step="0.25"><small>Steeper = less elastic (can't store or ramp up)</small></div>
+        <button class="btn sm" data-lab="reset">Reset market</button>
+      </details>
+      <table class="rtab" id="labTab"></table>
+      <div class="acts" id="labLinks"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-formulas">
+  <div class="ltop"><div><h2 class="h2">Formula sheet</h2><p class="sub" style="margin:0">Everything you need to calculate, in one place.</p></div><button class="btn noprint" data-act="print">Print this sheet</button></div>
+  <div class="fgrid" id="formList"></div>
+</section>
+
+<section class="view" id="v-cards">
+  <h2 class="h2">Flashcards</h2>
+  <p class="sub">Tap the card to flip it, then grade yourself. "Again" cards come back first; three "Got it"s in a row and a card is mastered. Keys: space flips, 1 = again, 2 = got it, ← → move.</p>
+  <div class="fc"><div class="sets" id="fcsets"></div><div class="boxes" id="fcboxes"></div><div id="fc"></div></div>
+</section>
+
+<section class="view" id="v-progress">
+  <h2 class="h2">Progress</h2>
+  <p class="sub">Where you stand on every topic. Tap a row to practice it.</p>
+  <div id="progMain"></div>
+</section>
+</main>
+<footer><div class="wrap">Built from EC 205 (Fall 2026) lecture slides and past exams for personal study. Progress is saved in this browser only; use Progress → Backup to move it between devices.</div></footer>
+
+<script src="js/graph.js"></script>
+<script src="data/lessons.js"></script>
+<script src="data/content.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/questions-extra.js"></script>
+<script src="data/questions-exams.js"></script>
+<script src="js/drills.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
